@@ -1186,8 +1186,20 @@ static void rw_emit_root(RNet *out, int root_id, int *terms, int nterms,
     }
 }
 
-/* finish: dangling self-check (loud, Python raises) + finalize */
-static void rw_finish(RNet *out, const char *who) {
+/* finish: dangling self-check (loud, a genuine construction bug) +
+ * finalize.  Returns 0 on success, 1 when finalize finds a combinational
+ * loop.  BUG-V92-06 (v92.5): a loop here is NOT a tool bug -- it is a
+ * NON-CONVEX candidate window (closure-by-promotion can promote a root
+ * whose external fanout reaches back to a window leaf; the shared affine
+ * encoder then closes the cycle).  The Python driver has always skipped
+ * these candidates silently (apply + equivalence sit inside
+ * `try/except Exception: continue` in optimize.window_resynth), so the
+ * v92.4 exit(2) here was a C-port parity break, first hit by the mowin
+ * arms on c1908/c5315/priority/s9234.  Callers treat a NULL candidate
+ * as "skip this window", matching Python exactly (same widx numbering,
+ * same priced count).  The dangle check remains loud: an undefined net
+ * is a genuine splice defect, not a candidate property. */
+static int rw_finish(RNet *out, const char *who) {
     unsigned char *defined = xmalloc_((size_t)(out->n_nets + 1));
     memset(defined, 0, (size_t)(out->n_nets + 1));
     for (int p = 0; p < out->n_in; p++) defined[out->inputs[p]] = 1;
@@ -1205,9 +1217,11 @@ static void rw_finish(RNet *out, const char *who) {
         exit(2);
     }
     if (rn_finalize(out) != 0) {
-        fprintf(stderr, "ropt_win: %s produced a loop (tool bug)\n", who);
-        exit(2);
+        fprintf(stderr, "ropt_win: %s candidate is non-convex "
+                "(loop); window skipped\n", who);
+        return 1;
     }
+    return 0;
 }
 
 /* linwin_kit.apply_window.  Window ids live in `ext` (the extraction
@@ -1270,7 +1284,7 @@ RNet *rw_apply_window(const RNet *cur, const RNet *ext, const RwWin *win,
     }
     int root_id = rn_net(out, ext->nname[win->root]);
     rw_emit_root(out, root_id, terms, nterms, const1, pref, &wc);
-    rw_finish(out, "apply_window");
+    if (rw_finish(out, "apply_window")) { rn_free(out); return NULL; }
     return out;
 }
 
@@ -1349,7 +1363,7 @@ RNet *mw_apply_window(const RNet *cur, const RNet *ext, const MwWin *win,
         rw_emit_root(out, root_id, terms, nterms, const1, pref, &wc);
     }
     free(monos); free(nmn);
-    rw_finish(out, "apply_mo_window");
+    if (rw_finish(out, "apply_mo_window")) { rn_free(out); return NULL; }
     return out;
 }
 
@@ -1465,6 +1479,10 @@ RNet *ropt_win_resynth(const RNet *nl, const RoptPriceCfg *pc,
                 widx++;
                 cand = rw_apply_window(cur, ext, w1, A, cm, widx);
             }
+            /* BUG-V92-06: NULL == non-convex candidate (loop); skip,
+             * exactly as the Python driver's except-continue does.  widx
+             * stays consumed and priced is untouched -- Python-identical. */
+            if (!cand) continue;
             if (!ropt_assert_equal(nl, cand, eq_trials, eq_seed)) {
                 rn_free(cand);
                 continue;

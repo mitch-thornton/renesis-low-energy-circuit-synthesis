@@ -9,7 +9,7 @@
  *
  *  Author:      Mitchell A. Thornton
  *  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
- *  Modified:    2026-08-17  (Renesis v92.4)
+ *  Modified:    2026-08-22  (Renesis v92.5)
  *  Created:     Renesis v67 (earliest version token in file)
  * --------------------------------------------------------------------------- */
 /* rsynth_main.c -- CLI for the C port of the reversible synthesis pipeline.
