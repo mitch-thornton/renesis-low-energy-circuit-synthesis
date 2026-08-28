@@ -11,7 +11,7 @@
 #
 #  Author:      Mitchell A. Thornton
 #  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
-#  Modified:    2026-08-22  (Renesis v92.5)
+#  Modified:    2026-08-27  (Renesis v92.6)
 #  Created:     Renesis v86 (earliest version token in file)
 # ---------------------------------------------------------------------------
 """Primary-input drive models: the pair (p1, alpha), and where it comes from.

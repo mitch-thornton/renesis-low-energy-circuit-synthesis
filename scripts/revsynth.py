@@ -12,7 +12,7 @@
 #
 #  Author:      Mitchell A. Thornton
 #  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
-#  Modified:    2026-08-22  (Renesis v92.5)
+#  Modified:    2026-08-27  (Renesis v92.6)
 #  Created:     revsynth 39.0 lineage (pre-dates the Renesis cuts)
 # ---------------------------------------------------------------------------
 __version__ = "39.0"
@@ -71,7 +71,16 @@ def parse_isc(path, name=None):
     distribution style with fanout-branch lines ("idx bname from <stemname>").
     Branch indices appearing in fanin lists are resolved to their stem net."""
     toks = []
+    hdr_pi = hdr_po = None          # v92.6: header-declared PI/PO counts
     for raw in open(path):
+        s = raw.strip()
+        if s.startswith("*"):
+            m = re.search(r"primary input\s+gates\s*\.+\s*(\d+)", s)
+            if m:
+                hdr_pi = int(m.group(1))
+            m = re.search(r"primary output gates\s*\.+\s*(\d+)", s)
+            if m:
+                hdr_po = int(m.group(1))
         line = raw.split("*")[0].rstrip()
         if line.strip():
             toks.append(line)
@@ -130,6 +139,20 @@ def parse_isc(path, name=None):
             zero_fanout.add(nm)
     outputs = [g.out for g in gates
                if g.out in zero_fanout or g.out not in consumed]
+    # v92.6 header consistency: a WARNING, not an error -- the mismatch can
+    # be a property of the FILE (the 1985 c2670/c7552 encodings declare
+    # 140/108 outputs but can only express 64/107: the format has no way to
+    # write a buried output).  Point the user at the .v/.bench version.
+    if ((hdr_pi is not None and hdr_pi != len(inputs)) or
+            (hdr_po is not None and hdr_po != len(outputs))):
+        sys.stderr.write(
+            "revsynth: WARNING: %s self-declares %s inputs / %s outputs but "
+            "the netlist as encoded yields %d / %d.\n"
+            "revsynth:   (known for the 1985 c2670/c7552 .isc encodings, "
+            "whose buried outputs the format cannot express;\n"
+            "revsynth:   use the .v or .bench version of those circuits when "
+            "the full output set matters.)\n"
+            % (path, hdr_pi, hdr_po, len(inputs), len(outputs)))
     return Netlist(name or os.path.basename(path).split(".")[0],
                    inputs, outputs, gates)
 

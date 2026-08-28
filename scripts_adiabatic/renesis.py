@@ -12,7 +12,7 @@
 #
 #  Author:      Mitchell A. Thornton
 #  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
-#  Modified:    2026-08-22  (Renesis v92.5)
+#  Modified:    2026-08-27  (Renesis v92.6)
 #  Created:     Renesis v84 (earliest version token in file)
 # ---------------------------------------------------------------------------
 """renesis -- the orchestration script.
@@ -246,7 +246,7 @@ except OSError as e:
 
 import renesis_config as rc
 
-VERSION = "v92.5"
+VERSION = "v92.6"
 
 _FLAG_TO_OPTION = {
     "--davio": "davio",

@@ -15,7 +15,7 @@
  *
  *  Author:      Mitchell A. Thornton
  *  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
- *  Modified:    2026-08-22  (Renesis v92.5)
+ *  Modified:    2026-08-27  (Renesis v92.6)
  *  Created:     Renesis v89.11 (earliest version token in file)
  * --------------------------------------------------------------------------- */
 /* adshim_forest.cpp -- E2 (TODO item 14): shared multi-root BDD forest over a

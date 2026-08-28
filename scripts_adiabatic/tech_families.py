@@ -11,7 +11,7 @@
 #
 #  Author:      Mitchell A. Thornton
 #  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
-#  Modified:    2026-08-22  (Renesis v92.5)
+#  Modified:    2026-08-27  (Renesis v92.6)
 #  Created:     Renesis v70 (earliest version token in file)
 # ---------------------------------------------------------------------------
 """Adiabatic technology family registry -- the `--tech` switch's data.

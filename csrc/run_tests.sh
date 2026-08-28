@@ -9,7 +9,7 @@
 #
 #  Author:      Mitchell A. Thornton
 #  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
-#  Modified:    2026-08-23  (Renesis v92.5)
+#  Modified:    2026-08-27  (Renesis v92.6)
 #  Created:     Renesis v89.11 (earliest version token in file)
 # ---------------------------------------------------------------------------
 # run_tests.sh -- parser round-trip, functional-equivalence, and quadratic-CP
@@ -28,6 +28,13 @@ echo "[1] c17: the .v and .isc parsers must yield the identical function"
 A=$(./vsim samples/c17.v   --truth | awk '{print $NF}')
 B=$(./vsim samples/c17.isc --truth | awk '{print $NF}')
 [ -n "$A" ] && [ "$A" = "$B" ] && pass "c17.v == c17.isc  ($A)" || bad "c17.v ($A) != c17.isc ($B)"
+# v92.6 (BUG-V92-07): samples/c17.isc is now the ORIGINAL 1985 distribution
+# file (fanout-branch records, wrapped fanin lines); c17_flat.isc keeps the
+# flattened dialect.  Both must parse and both must yield the same function
+# as the Verilog -- the single .isc test used to exercise only the flattened
+# style, which is how the branch-record crash shipped unseen.
+C=$(./vsim samples/c17_flat.isc --truth | awk '{print $NF}')
+[ -n "$C" ] && [ "$C" = "$A" ] && pass "c17_flat.isc == c17.v  ($C)" || bad "c17_flat.isc ($C) != c17.v ($A)"
 
 echo "[2] ctrl: the EPFL-Verilog and binary-AIGER parsers must agree"
 A=$(./vsim samples/ctrl.v   --truth | awk '{print $NF}')

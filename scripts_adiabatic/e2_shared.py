@@ -15,7 +15,7 @@
 #
 #  Author:      Mitchell A. Thornton
 #  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
-#  Modified:    2026-08-22  (Renesis v92.5)
+#  Modified:    2026-08-27  (Renesis v92.6)
 #  Created:     Renesis v75.1 (earliest version token in file)
 # ---------------------------------------------------------------------------
 """Item 14 (E2): shared multi-output BDD synthesis -- CUDD-backed.

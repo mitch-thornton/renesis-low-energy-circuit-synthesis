@@ -9,7 +9,7 @@
  *
  *  Author:      Mitchell A. Thornton
  *  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
- *  Modified:    2026-08-22  (Renesis v92.5)
+ *  Modified:    2026-08-27  (Renesis v92.6)
  *  Created:     Renesis v89.11 (earliest version token in file)
  * --------------------------------------------------------------------------- */
 /* rsynth_net.c -- netlist IR, topo order (netlist.py mirror), simulation,
@@ -336,11 +336,24 @@ RNet *rs_parse_isc(const char *path) {
     /* toks: non-empty lines with '*'-comments stripped, rstrip'd */
     int cap_lines = 256, n_lines = 0;
     char **lines = xmalloc(sizeof(char *) * (size_t)cap_lines);
+    int hdr_pi = -1, hdr_po = -1;   /* v92.6: header-declared counts */
     char *p = buf;
     while (*p) {
         char *line = p;
         char *nl = strchr(p, '\n');
         if (nl) { *nl = 0; p = nl + 1; } else p = line + strlen(line);
+        {   /* v92.6: the distribution headers self-declare PI/PO counts;
+             * read them from the comment before it is stripped below. */
+            const char *c = line;
+            while (*c == ' ' || *c == '\t') c++;
+            if (*c == '*') {
+                int v; const char *dots = strstr(c, ".....");
+                if (dots && strstr(c, "primary input") &&
+                    sscanf(dots, "%*[.] %d", &v) == 1) hdr_pi = v;
+                if (dots && strstr(c, "primary output") &&
+                    sscanf(dots, "%*[.] %d", &v) == 1) hdr_po = v;
+            }
+        }
         char *star = strchr(line, '*');
         if (star) *star = 0;
         char *e = line + strlen(line);
@@ -489,6 +502,21 @@ RNet *rs_parse_isc(const char *path) {
     for (int g = 0; g < n_gl; g++)
         if (gl_zero[g] || !consumed[gl_out[g]])
             rn_add_output(net, net->nname[gl_out[g]]);
+    /* v92.6 header consistency: a WARNING, not an error -- the mismatch can
+     * be a property of the FILE (the 1985 c2670/c7552 encodings declare
+     * 140/108 outputs but can only express 64/107; the format has no way to
+     * write a buried output).  Point the user at the .v/.bench version. */
+    if ((hdr_pi >= 0 && hdr_pi != net->n_in) ||
+        (hdr_po >= 0 && hdr_po != net->n_out)) {
+        fprintf(stderr,
+          "rsynth: WARNING: %s self-declares %d inputs / %d outputs but the "
+          "netlist as encoded yields %d / %d.\n"
+          "rsynth:   (known for the 1985 c2670/c7552 .isc encodings, whose "
+          "buried outputs the format cannot express;\n"
+          "rsynth:   use the .v or .bench version of those circuits when the "
+          "full output set matters.)\n",
+          path, hdr_pi, hdr_po, net->n_in, net->n_out);
+    }
     free(consumed); free(gl_out); free(gl_zero); free(by_gid);
     for (int e = 0; e < n_e; e++) {
         free(ent[e].name); free(ent[e].from_stem); free(ent[e].fanin);

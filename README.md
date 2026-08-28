@@ -1,6 +1,6 @@
 # Renesis
 
-**v92.5.**
+**v92.6.**
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21979880.svg)](https://doi.org/10.5281/zenodo.21979880)
 

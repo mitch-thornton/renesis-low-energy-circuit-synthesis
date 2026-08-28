@@ -6,7 +6,7 @@
  *
  *  Author:      Mitchell A. Thornton
  *  Copyright:   (c) 2026 Clearpoint Research, LLC.  All rights reserved.
- *  Modified:    2026-08-22  (Renesis v92.5)
+ *  Modified:    2026-08-27  (Renesis v92.6)
  *  Created:     Renesis v89.11 (earliest version token in file)
  * --------------------------------------------------------------------------- */
 /* ============================================================================
@@ -49,9 +49,11 @@ static uint8_t fwd_gate(const Gate *g, const uint8_t *t){
             if (g->func==VSIM_XNOR) par^=1;
             return par? VSIM_LAT_1 : VSIM_LAT_0;
         }
-        case VSIM_NOT: { uint8_t x=t[g->ins[0]];
+        case VSIM_NOT: { if (g->nin<1||!g->ins) return VSIM_LAT_TOP;   /* v92.6 guard (BUG-V92-07) */
+            uint8_t x=t[g->ins[0]];
             if (x==VSIM_LAT_0) return VSIM_LAT_1; if (x==VSIM_LAT_1) return VSIM_LAT_0; return VSIM_LAT_TOP; }
-        case VSIM_BUF: return t[g->ins[0]];
+        case VSIM_BUF: if (g->nin<1||!g->ins) return VSIM_LAT_TOP;    /* v92.6 guard (BUG-V92-07) */
+            return t[g->ins[0]];
         case VSIM_CONST0: return VSIM_LAT_0;
         case VSIM_CONST1: return VSIM_LAT_1;
         case VSIM_LUT: {
