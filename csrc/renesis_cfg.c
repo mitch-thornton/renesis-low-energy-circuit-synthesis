@@ -196,7 +196,7 @@ int rcfg_load_technology(RenesisCfg *c, const char *bundle_root,
     c->t_gate_overhead_dev = c->t_out_self_load_dev = -1;
     c->t_clock_load_dev = c->t_static_mult = c->t_buf_dev = -1;
     c->t_nonadiabatic_residue = -1.0;
-    c->t_c_dev_ff = c->t_c_out_ff = c->t_v = -1.0;
+    c->t_c_dev_ff = c->t_c_out_ff = c->t_v = c->t_c_diff_ff = -1.0;
     c->nmos_only = -1;                          /* v90.6 */
     par = rj_get(t, "parameters");
     if (par) {
@@ -208,6 +208,7 @@ int rcfg_load_technology(RenesisCfg *c, const char *bundle_root,
         c->t_nonadiabatic_residue = rj_num(par, "nonadiabatic_residue", -1.0);
         c->t_c_dev_ff          = rj_num(par, "c_dev_ff", -1.0);
         c->t_c_out_ff          = rj_num(par, "c_out_ff", -1.0);
+        c->t_c_diff_ff         = rj_num(par, "c_diff_ff", -1.0);
         c->t_v                 = rj_num(par, "v", -1.0);
         c->series_limit = (int)rj_num(par, "series_limit", 6);
         c->series_cap   = (int)rj_num(par, "series_cap", 6);

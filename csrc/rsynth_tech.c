@@ -3354,6 +3354,7 @@ typedef struct {
     double nonadiabatic_residue;
     int    gate_overhead_dev, out_self_load_dev;
     int    static_mult, buf_dev, clock_load_dev;
+    double c_diff_ff;          /* diffusion per channel terminal; 0 = off */
 } FamEnergy;
 
 /* mirrors tech_families.py; V_NOM = 1.1, C_DEV_FF = 1.70.  The residue for
@@ -3373,6 +3374,7 @@ static void fam_energy(const char *family, FamEnergy *e) {
     e->static_mult = 1;
     e->buf_dev = 2;
     e->clock_load_dev = 0;
+    e->c_diff_ff = 0.0;
     if (!strcmp(family, "tgate")) { /* defaults */ }
     else if (!strcmp(family, "pfal")) {
         e->c_dev_ff = C_DEV_FF / 2.0; e->gate_overhead_dev = 4;
@@ -3416,7 +3418,8 @@ static void fam_energy(const char *family, FamEnergy *e) {
 void tech_set_family_energy(const char *mapper_family,
                             double c_dev_ff, double c_out_ff, double v,
                             double residue, int ohdev, int selfload,
-                            int clock_load, int static_mult, int buf_dev)
+                            int clock_load, int static_mult, int buf_dev,
+                            double c_diff_ff)
 {
     g_fe_file_set = 0;                 /* baseline fetch must see the table */
     fam_energy(mapper_family, &g_fe_file);
@@ -3429,6 +3432,7 @@ void tech_set_family_energy(const char *mapper_family,
     if (clock_load >= 0) g_fe_file.clock_load_dev = clock_load;
     if (static_mult > 0) g_fe_file.static_mult = static_mult;
     if (buf_dev    > 0)  g_fe_file.buf_dev = buf_dev;
+    if (c_diff_ff  > 0)  g_fe_file.c_diff_ff = c_diff_ff;
     g_fe_file_set = 1;
 }
 
@@ -3543,10 +3547,12 @@ static void ter_core(const TechMap *m, const RNet *nl, int trials,
             load[m->gates[i].name] += (double)fe.out_self_load_dev;
 
     const int mult = fe.static_mult;
-    long devices = 0;
-    for (int i = 0; i < m->n_gates; i++)
-        devices += t_devices(m->gates[i].pos) + t_devices(m->gates[i].neg)
-                 + fe.gate_overhead_dev;
+    long devices = 0, devices_structural = 0;
+    for (int i = 0; i < m->n_gates; i++) {
+        int d = t_devices(m->gates[i].pos) + t_devices(m->gates[i].neg);
+        devices_structural += d;
+        devices += d + fe.gate_overhead_dev;
+    }
     devices *= mult;
     const int buf_stages = m->pipelined ? m->buf_stages : 0;
     if (buf_stages) devices += (long)mult * buf_stages * fe.buf_dev;
@@ -3577,6 +3583,12 @@ static void ter_core(const TechMap *m, const RNet *nl, int trials,
     if (buf_stages) c_cycle += (double)mult * buf_stages * fe.buf_dev * c_dev;
     if (fe.clock_load_dev)
         c_cycle += (double)mult * m->n_gates * fe.clock_load_dev * c_dev;
+    /* diffusion on every pass device's two channel terminals; zero unless a
+     * technology file sets c_diff_ff.  Same association as Python:
+     *     mult * devices_structural * 2 * c_diff                         */
+    if (fe.c_diff_ff > 0)
+        c_cycle += (double)mult * (double)devices_structural * 2.0
+                   * (fe.c_diff_ff * 1e-15);
 
     const double v = fe.v;
     const double cv2_cycle = c_cycle * v * v;

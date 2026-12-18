@@ -483,7 +483,8 @@ void tech_set_b1(int on);
 void tech_set_family_energy(const char *mapper_family,
                             double c_dev_ff, double c_out_ff, double v,
                             double residue, int ohdev, int selfload,
-                            int clock_load, int static_mult, int buf_dev);
+                            int clock_load, int static_mult, int buf_dev,
+                            double c_diff_ff);
 void tech_clear_family_energy(void);
 void tech_set_family_params(int series_limit, int n_phases, int overhead,
                             int pipelined);

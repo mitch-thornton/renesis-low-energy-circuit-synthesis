@@ -802,7 +802,7 @@ int main(int argc, char **argv)
                            cfg.t_v, cfg.t_nonadiabatic_residue,
                            cfg.t_gate_overhead_dev, cfg.t_out_self_load_dev,
                            cfg.t_clock_load_dev, cfg.t_static_mult,
-                           cfg.t_buf_dev);
+                           cfg.t_buf_dev, cfg.t_c_diff_ff);
     tech_set_e2_opts(cfg.auto_e2, cfg.e2_forest_ms, 0.0);
     tech_set_b1(strcmp(cfg.absorb_fo1, "off") != 0);
 
