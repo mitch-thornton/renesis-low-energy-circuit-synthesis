@@ -105,7 +105,7 @@ typedef struct {
      * tool: the file is authoritative wherever it speaks. */
     int    t_gate_overhead_dev, t_out_self_load_dev, t_clock_load_dev;
     int    t_static_mult, t_buf_dev;
-    double t_nonadiabatic_residue, t_c_dev_ff, t_c_out_ff, t_v;
+    double t_nonadiabatic_residue, t_c_dev_ff, t_c_out_ff, t_v, t_c_diff_ff;
     const char *tech_desc, *tech_role, *mapper_kind;
     const char *mapper_family;   /* built-in family to map with */
 

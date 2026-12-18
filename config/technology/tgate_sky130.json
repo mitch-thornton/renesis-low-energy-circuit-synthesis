@@ -1,0 +1,32 @@
+{
+ "target_technology": "tgate_sky130",
+ "role": "mapping_target",
+ "description": "CMOS transmission-gate adiabatic, dual-rail series-parallel pull networks, 4-phase power clock, parameters extracted in ngspice from the SkyWater SKY130 open PDK (sky130_fd_pr, tt, 1.8 V; nfet w=1.0 um, pfet w=2.0 um, l=0.15 um)",
+ "note": "Same family and series_limit as tgate_sl6. Only the electrical constants differ: every one is a SPICE extraction on an open process rather than a borrowed library value, so results can be checked against the decks --spice-gen writes with the sky130 models substituted.",
+ "mapper_kind": "dualrail_sp",
+ "parameters": {
+  "dual_rail": true,
+  "series_limit": 6,
+  "series_cap": 6,
+  "n_phases": 4,
+  "gate_overhead_dev": 0,
+  "nonadiabatic_residue": 0.0,
+  "c_dev_ff": 2.16,
+  "c_out_ff": 1.68,
+  "r_on_ohm": 3200.0,
+  "v": 1.8,
+  "out_self_load_dev": 0,
+  "c_diff_ff": 0.86
+ },
+ "provenance": {
+  "c_dev_ff": "2.16 fF: gate charge of one TG control pair (nfet w=1.0 on the T rail plus pfet w=2.0 on the F rail, l=0.15), source and drain at mid-rail, gates ramped 0 to 1.8 V, Q/V. sky130_fd_pr tt.",
+  "c_out_ff": "1.68 fF: liberty input capacitance of sky130_fd_sc_hd__dfxtp_1 pin D, i.e. a primary output loading a pipeline register.",
+  "r_on_ohm": "3200 ohm: mean on resistance of the TG over the 0.1 to 1.7 V swing, DC, 20 mV across it. The curve runs from 0.74 kohm at the rails to 10.3 kohm at mid-rail; 3.2 kohm is the effective value for a full adiabatic swing.",
+  "v": "1.8 V, the sky130 core supply.",
+  "status": "SPICE EXTRACTIONS on sky130_fd_pr tt, scripts in the accompanying repository.",
+  "series_limit": "6, unchanged from tgate_sl6.",
+  "c_diff_ff": "0.86 fF per channel terminal: an off TG, one terminal ramped 0 to 1.8 V, the other at 0, integrated charge over V. Junction plus overlap of nfet w=1.0 and pfet w=2.0, l=0.15."
+ },
+ "mapper_family": "tgate",
+ "name": null
+}

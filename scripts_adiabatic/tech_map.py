@@ -2171,6 +2171,16 @@ def energy_report(m, trials=256, seed=3, charge_pi=False, act=True,
     clk = fam.get("clock_load_dev", 0)
     if clk:
         c_cycle += mult * len(m["gates"]) * clk * c_dev
+    # diffusion: every pass device's two channel terminals sit on nodes the
+    # power clock drives (the clock rail itself, series-internal nodes, the
+    # gate output), and each terminal adds its junction and overlap charge
+    # whether or not the device conducts.  The gate-literal loads above do not
+    # include it.  Zero unless a technology file sets c_diff_ff, so every
+    # shipped family is unchanged; tgate_sky130 sets it from SPICE, where it is
+    # most of the circulating charge (see config/technology/tgate_sky130.json).
+    c_diff = fam.get("c_diff_ff", 0.0) * 1e-15
+    if c_diff:
+        c_cycle += mult * devices_structural * 2 * c_diff
     v = fam["v"]
     cv2_cycle = c_cycle * v * v
     # activity-weighted: measured output toggle rates.
